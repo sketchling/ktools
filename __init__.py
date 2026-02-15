@@ -22,6 +22,7 @@ bl_info = {
 }
 
 import bpy
+from bpy.props import CollectionProperty, IntProperty, BoolProperty, EnumProperty
 
 from .operators import concept_art, compositing, cryptomatte, matte_painting, nuke_export
 from . import menus
@@ -42,6 +43,30 @@ addon_keymaps = []
 
 def register():
     _register()
+
+    bpy.types.Scene.ktools_projection_layers = CollectionProperty(
+        type=matte_painting.KTOOLS_ProjectionLayer)
+    bpy.types.Scene.ktools_projection_layer_index = IntProperty(
+        name="Active Projection Layer", default=0)
+    bpy.types.Object.ktools_projection_member = BoolProperty(
+        name="Projection Member", default=False)
+    bpy.types.Scene.ktools_bake_join = BoolProperty(
+        name="Join Geometry", default=True,
+        description="Join selected meshes into one object before baking")
+    bpy.types.Scene.ktools_bake_uv_mode = EnumProperty(
+        name="UV Mode",
+        items=[
+            ('PROJECTED', "Use Projected UVs",
+             "Replace bake UVs with the first projection UV layer"),
+            ('AUTO', "Auto UV",
+             "Smart-project new UVs on the (joined) geometry"),
+            ('EXISTING', "Use Existing UVs",
+             "Bake onto the existing non-projection UV map"),
+        ],
+        default='AUTO',
+        description="How to create the UV layout for the baked texture",
+    )
+
     kc = bpy.context.window_manager.keyconfigs.addon
     if kc:
         km = kc.keymaps.new(name='3D View', space_type='VIEW_3D')
@@ -59,4 +84,11 @@ def unregister():
     for km, kmi in addon_keymaps:
         km.keymap_items.remove(kmi)
     addon_keymaps.clear()
+
+    del bpy.types.Scene.ktools_bake_uv_mode
+    del bpy.types.Scene.ktools_bake_join
+    del bpy.types.Object.ktools_projection_member
+    del bpy.types.Scene.ktools_projection_layer_index
+    del bpy.types.Scene.ktools_projection_layers
+
     _unregister()

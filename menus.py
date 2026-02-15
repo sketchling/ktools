@@ -19,6 +19,7 @@ class KTOOLS_MT_main_pie(bpy.types.Menu):
 
         col2 = pie.column(heading='Matte Painting Tools')
         col2.operator('ktools.setup_projection_shader', text='Setup Projection Shader', icon='IMAGE_DATA')
+        col2.operator('ktools.bake_projection', text='Bake Projection to Texture', icon='RENDER_STILL')
         col2.separator()
         col2.operator('ktools.export_geo_to_nuke', text='Export Geo and Cams for Nuke', icon='EXPORT')
 
